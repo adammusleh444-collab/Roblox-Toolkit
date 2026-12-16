@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Toolkit</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding-bottom: 80px;
+    }
+    header {
+      background: var(--card); padding: 16px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; color: var(--accent); }
+    .lang-btn {
+      background: var(--accent); color: white; border: none;
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold;
+    }
+    .container { max-width: 800px; margin: 20px auto; padding: 0 16px; }
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1; min-width: 110px; padding: 12px; background: var(--card);
+      color: var(--muted); border: 1px solid var(--border); border-radius: 10px;
+      cursor: pointer; font-weight: bold; transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .section { display: none; background: var(--card); padding: 20px; border-radius: 14px; border: 1px solid var(--border); }
+    .section.active { display: block; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.9rem; }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 1rem;
+    }
+    .result-box {
+      background: var(--bg); padding: 16px; border-radius: 10px;
+      border-right: 4px solid var(--success); margin-top: 16px;
+    }
+    [dir="ltr"] .result-box { border-right: none; border-left: 4px solid var(--success); }
+    .btn-primary {
+      width: 100%; padding: 12px; background: var(--accent); color: white;
+      border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg); padding: 12px; border-radius: 8px; margin-top: 10px;
+      border: 1px solid var(--border); gap: 10px;
+    }
+    .item-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-sm { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; text-decoration: none; font-size: 0.85rem; font-weight: bold; }
+    .btn-join { background: var(--success); color: white; }
+    .btn-del { background: var(--danger); color: white; }
+    .btn-step { background: var(--border); color: white; width: 32px; text-align: center; }
+    .stat-badge {
+      background: var(--accent); color: white; padding: 4px 12px;
+      border-radius: 20px; font-weight: bold; min-width: 50px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🛠️ Roblox Toolkit</h1>
+  <button class="lang-btn" onclick="toggleLang()" id="langBtn">English</button>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('robux', this)" data-i18n="tab_robux">حاسبة Robux</button>
+    <button class="tab-btn" onclick="switchTab('sens', this)" data-i18n="tab_sens">حساسية الماوس</button>
+    <button class="tab-btn" onclick="switchTab('servers', this)" data-i18n="tab_servers">السيرفرات</button>
+    <button class="tab-btn" onclick="switchTab('stats', this)" data-i18n="tab_stats">الإحصائيات</button>
+  </div>
+
+  <!-- قسم حاسبة Robux -->
+  <div id="robux" class="section active">
+    <h2 data-i18n="robux_title">حاسبة أسعار وضريبة Robux</h2>
+    <div class="form-group">
+      <label data-i18n="robux_input_label">أدخل كمية الـ Robux:</label>
+      <input type="number" id="robuxAmount" placeholder="1000" oninput="calcRobux()" />
+    </div>
+    <div class="result-box">
+      <p><span data-i18n="robux_after_tax">الصافي بعد ضريبة روبلوكس (30%):</span> <strong id="netRobux">0</strong> R$</p>
+      <p><span data-i18n="robux_need_sell">للحصول على هذا المبلغ يجب أن تبيع بـ:</span> <strong id="grossRobux">0</strong> R$</p>
+      <p><span data-i18n="robux_devex">قيمة السحب للمطورين (DevEx):</span> <strong id="usdValue">$0.00</strong></p>
+    </div>
+  </div>
+
+  <!-- قسم حاسبة الحساسية -->
+  <div id="sens" class="section">
+    <h2 data-i18n="sens_title">حاسبة حساسية الماوس (eDPI)</h2>
+    <div class="form-group">
+      <label data-i18n="dpi_label">DPI الماوس الحالي:</label>
+      <input type="number" id="mouseDpi" value="800" oninput="calcSens()" />
+    </div>
+    <div class="form-group">
+      <label data-i18n="roblox_sens_label">حساسية روبلوكس (Camera Sensitivity):</label>
+      <input type="number" step="0.01" id="robloxSens" value="0.5" oninput="calcSens()" />
+    </div>
+    <div class="result-box">
+      <p><span data-i18n="edpi_result">قيمة eDPI الخاصة بك:</span> <strong id="edpiVal">400</strong></p>
+      <p><span data-i18n="valorant_equiv">ما يعادلها في Valorant:</span> <strong id="valSens">0.35</strong></p>
+    </div>
+  </div>
+
+  <!-- قسم السيرفرات المفضلة -->
+  <div id="servers" class="section">
+    <h2 data-i18n="servers_title">قائمة سيرفراتك المفضلة</h2>
+    <div class="form-group">
+      <label data-i18n="server_name_label">اسم اللعبة أو السيرفر:</label>
+      <input type="text" id="serverName" placeholder="Blox Fruits VIP" />
+    </div>
+    <div class="form-group">
+      <label data-i18n="server_link_label">رابط السيرفر (VIP Link):</label>
+      <input type="url" id="serverLink" placeholder="https://roblox.com..." />
+    </div>
+    <button class="btn-primary" onclick="addServer()" data-i18n="add_server_btn">+ إضافة السيرفر</button>
+    <div id="serverList"></div>
+  </div>
+
+  <!-- قسم متتبع الإحصائيات -->
+  <div id="stats" class="section">
+    <h2 data-i18n="stats_title">متتبع إحصائياتك</h2>
+    <div class="form-group">
+      <label data-i18n="stat_name_label">اسم الإحصائية (مثل: انتصارات، ليفل، Robux):</label>
+      <input type="text" id="statName" placeholder="Blox Fruits Level" />
+    </div>
+    <div class="form-group">
+      <label data-i18n="stat_val_label">القيمة الحالية:</label>
+      <input type="number" id="statValue" placeholder="0" />
+    </div>
+    <button class="btn-primary" onclick="addStat()" data-i18n="add_stat_btn">+ إضافة إحصائية</button>
+    <div id="statList"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
