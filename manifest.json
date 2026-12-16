@@ -1,12 +1,17 @@
 {
   "name": "Roblox Toolkit",
   "short_name": "RbxToolkit",
-  "start_url": "./index.html",
+  "start_url": "/Roblox-Toolkit/index.html",
+  "scope": "/Roblox-Toolkit/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "orientation": "any",
   "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
     {
       "src": "https://flaticon.com",
       "sizes": "512x512",
